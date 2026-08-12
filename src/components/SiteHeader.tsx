@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
+import { SiteNavMenu } from "@/components/SiteNavMenu";
 
 export async function SiteHeader() {
   const supabaseConfigured = Boolean(
@@ -36,12 +37,26 @@ export async function SiteHeader() {
     }
   }
 
+  const browseLinks = [
+    { href: "/#trailers", label: "Trailers" },
+    { href: "/#news", label: "News" },
+    { href: "/#movies", label: "Movies" },
+    { href: "/#new-releases", label: "New Releases" },
+    { href: "/#critics-picks", label: "Critics Picks" },
+    { href: "/series", label: "Series" },
+    { href: "/games", label: "Games" },
+    ...(isAdmin ? [{ href: "/admin/reviews", label: "Admin" }] : []),
+  ];
+
   return (
     <header className="site-header">
       <div className="site-header__inner">
-        <Link href="/" className="site-logo" aria-label="CriticAway home">
-          Critic<span>Away</span>
-        </Link>
+        <div className="site-header__left">
+          <SiteNavMenu links={browseLinks} />
+          <Link href="/" className="site-logo" aria-label="CriticAway home">
+            Critic<span>Away</span>
+          </Link>
+        </div>
 
         <form className="site-search" action="/search" method="get" role="search">
           <label className="sr-only" htmlFor="site-search-input">
@@ -57,13 +72,7 @@ export async function SiteHeader() {
           <button type="submit">Search</button>
         </form>
 
-        <nav className="site-nav" aria-label="Primary">
-          <Link href="/#movies">Movies</Link>
-          <Link href="/#new-releases">New Releases</Link>
-          <Link href="/#critics-picks">Critics Picks</Link>
-          <Link href="/series">Series</Link>
-          <Link href="/games">Games</Link>
-          {isAdmin ? <Link href="/admin/reviews">Admin</Link> : null}
+        <nav className="site-header__auth" aria-label="Account">
           {displayName ? (
             <>
               <span className="site-nav__user">{displayName}</span>
