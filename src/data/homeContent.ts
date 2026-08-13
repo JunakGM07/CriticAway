@@ -1,6 +1,13 @@
-export type OfficialVideoSource = "marvel" | "sonypictures" | "dc";
+import { articles } from "@/data/articles";
 
-/** Allowed YouTube channels — only add videos from these official sources. */
+export type OfficialVideoSource =
+  | "marvel"
+  | "sonypictures"
+  | "dc"
+  | "rottentomatoes"
+  | "ign";
+
+/** Allowed YouTube channels for homepage trailers. */
 export const OFFICIAL_VIDEO_CHANNELS: Record<
   OfficialVideoSource,
   { label: string; url: string }
@@ -17,6 +24,14 @@ export const OFFICIAL_VIDEO_CHANNELS: Record<
     label: "DC",
     url: "https://www.youtube.com/@dcofficial",
   },
+  rottentomatoes: {
+    label: "Rotten Tomatoes Trailers",
+    url: "https://www.youtube.com/@RottenTomatoesTRAILERS",
+  },
+  ign: {
+    label: "IGN Movie Trailers",
+    url: "https://www.youtube.com/@IGNMovieTrailers",
+  },
 };
 
 export type HomeVideo = {
@@ -31,19 +46,22 @@ export type HomeVideo = {
 
 export type HomeNewsItem = {
   id: string;
+  slug: string;
   title: string;
   excerpt: string;
   category: "news" | "trending" | "box-office" | "feature";
   publishedAt: string;
+  /** Small label on cards (e.g. CriticAway) */
+  outlet?: string;
   image?: string;
-  href?: string;
   movieSlug?: string;
   featured?: boolean;
 };
 
+/** Homepage trailer clips — studio channels preferred; one clip per title. */
 export const homeVideos: HomeVideo[] = [
   {
-    id: "spidey-bnd-trailer",
+    id: "spidey-bnd-marvel",
     title: "Official Trailer",
     youtubeId: "tLeBDumanoc",
     source: "marvel",
@@ -52,122 +70,73 @@ export const homeVideos: HomeVideo[] = [
     movieTitle: "Spider-Man: Brand New Day",
   },
   {
-    id: "spidey-bnd-trailer-2",
-    title: "Official Trailer 2",
-    youtubeId: "aEL2ZDcLT24",
-    source: "sonypictures",
-    kind: "trailer",
-    movieSlug: "spider-man-brand-new-day",
-    movieTitle: "Spider-Man: Brand New Day",
-  },
-  {
-    id: "spidey-day-one",
-    title: "Day One on Set",
-    youtubeId: "9ymmwq55sHY",
-    source: "sonypictures",
-    kind: "featurette",
-    movieSlug: "spider-man-brand-new-day",
-    movieTitle: "Spider-Man: Brand New Day",
-  },
-  {
-    id: "holland-interview",
-    title: "Tom Holland Talks Spider-Man",
-    youtubeId: "zD6PMx0BSMk",
-    source: "marvel",
-    kind: "interview",
-    movieSlug: "spider-man-brand-new-day",
-    movieTitle: "Spider-Man: Brand New Day",
-  },
-  {
-    id: "spidey-nwh-trailer",
+    id: "supergirl-dc",
     title: "Official Trailer",
-    youtubeId: "JfVOs4VSpmA",
-    source: "sonypictures",
-    kind: "trailer",
-    movieSlug: "spider-man-no-way-home",
-    movieTitle: "Spider-Man: No Way Home",
-  },
-  {
-    id: "dark-knight-dc",
-    title: "LEGO Batman: Legacy of the Dark Knight",
-    youtubeId: "j5ha2VwHJCw",
+    youtubeId: "rZVo6jiMBoY",
     source: "dc",
     kind: "trailer",
-    movieSlug: "the-dark-knight",
-    movieTitle: "The Dark Knight",
+    movieTitle: "Supergirl",
+  },
+  {
+    id: "mummy-sony",
+    title: "Official Trailer",
+    youtubeId: "XuHDlgaTUI0",
+    source: "sonypictures",
+    kind: "trailer",
+    movieTitle: "Lee Cronin's The Mummy",
+  },
+  {
+    id: "evil-dead-burn",
+    title: "Official Trailer",
+    youtubeId: "5An-O_Gi4XA",
+    source: "sonypictures",
+    kind: "trailer",
+    movieSlug: "evil-dead-burn",
+    movieTitle: "Evil Dead Burn",
+  },
+  {
+    id: "disclosure-day",
+    title: "Official Trailer",
+    youtubeId: "Db9zVGjdLIM",
+    source: "sonypictures",
+    kind: "trailer",
+    movieSlug: "disclosure-day",
+    movieTitle: "Disclosure Day",
+  },
+  {
+    id: "goat-trailer",
+    title: "Official Trailer",
+    youtubeId: "ZabTz3gwUGU",
+    source: "sonypictures",
+    kind: "trailer",
+    movieTitle: "GOAT",
   },
 ];
 
-export const homeNews: HomeNewsItem[] = [
-  {
-    id: "spidey-box-office",
-    title: "Spider-Man: Brand New Day Continues Its Epic Run",
-    excerpt:
-      "The webslinger scores one of the highest opening weekends of the year — crowd claps are through the roof.",
-    category: "box-office",
-    publishedAt: "Aug 10, 2026",
-    image: "/posters/spider-man-brand-new-day.jpg",
-    movieSlug: "spider-man-brand-new-day",
-    featured: true,
-  },
-  {
-    id: "odyssey-first-reviews",
-    title: "The Odyssey: First Reviews Are In",
-    excerpt:
-      "Critics call Nolan's epic a sprawling, practical-effects marvel — early Critic Claps land at 9/10.",
-    category: "news",
-    publishedAt: "Aug 9, 2026",
-    image: "/posters/the-odyssey-nolan.jpg",
-    movieSlug: "the-odyssey-2026",
-    featured: true,
-  },
-  {
-    id: "what-to-watch",
-    title: "What to Watch This Week on CriticAway",
-    excerpt:
-      "Five movies everyone will be talking about — from theater tentpoles to certified crowd favorites.",
-    category: "trending",
-    publishedAt: "Aug 8, 2026",
-    image: "/posters/everything-everywhere-all-at-once.jpg",
-    href: "/#movies",
-    featured: true,
-  },
-  {
-    id: "holland-press-tour",
-    title: "Tom Holland Opens Up About Brand New Day",
-    excerpt:
-      "The star talks reset storylines, new villains, and why this might be his most personal Spider-Man yet.",
-    category: "feature",
-    publishedAt: "Aug 7, 2026",
-    image: "/posters/spider-man-brand-new-day.jpg",
-    movieSlug: "spider-man-brand-new-day",
-  },
-  {
-    id: "critics-picks-roundup",
-    title: "Critics Are Standing for These 9/10+ Films",
-    excerpt:
-      "From The Dark Knight to Everything Everywhere — the titles earning thunderous ovations from reviewers.",
-    category: "trending",
-    publishedAt: "Aug 6, 2026",
-    image: "/posters/the-dark-knight.jpg",
-    href: "/#critics-picks",
-  },
-  {
-    id: "moana-preview",
-    title: "Moana Sets Sail Again in 2026",
-    excerpt:
-      "Disney's live-action voyage hits theaters soon — early buzz points to a warm crowd reception.",
-    category: "news",
-    publishedAt: "Aug 5, 2026",
-    image: "/posters/moana-2026.jpg",
-    movieSlug: "moana-2026",
-  },
-];
+export const homeNews: HomeNewsItem[] = articles.map((article) => ({
+  id: article.slug,
+  slug: article.slug,
+  title: article.title,
+  excerpt: article.excerpt,
+  category: article.category,
+  publishedAt: article.publishedAt,
+  image: article.image,
+  movieSlug: article.movieSlug,
+  featured: article.featured,
+}));
 
 const KIND_ORDER: Record<HomeVideo["kind"], number> = {
   trailer: 0,
   interview: 1,
   featurette: 2,
+};
+
+const SOURCE_PRIORITY: Record<OfficialVideoSource, number> = {
+  marvel: 0,
+  sonypictures: 1,
+  dc: 2,
+  ign: 3,
+  rottentomatoes: 4,
 };
 
 export function featuredNews(): HomeNewsItem[] {
@@ -181,8 +150,23 @@ export function trailersAndVideos(): HomeVideo[] {
     .sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
 }
 
-export function officialSourceLabel(source: OfficialVideoSource): string {
-  return OFFICIAL_VIDEO_CHANNELS[source].label;
+/** Trailers only — studio-first, one clip per movie title. */
+export function cyclingTrailers(): HomeVideo[] {
+  const trailers = trailersAndVideos()
+    .filter((video) => video.kind === "trailer")
+    .sort(
+      (a, b) => SOURCE_PRIORITY[a.source] - SOURCE_PRIORITY[b.source],
+    );
+
+  const seen = new Set<string>();
+  const unique: HomeVideo[] = [];
+  for (const video of trailers) {
+    const key = (video.movieTitle ?? video.id).toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(video);
+  }
+  return unique;
 }
 
 export function newsAndTrending(): HomeNewsItem[] {
@@ -190,9 +174,7 @@ export function newsAndTrending(): HomeNewsItem[] {
 }
 
 export function newsHref(item: HomeNewsItem): string {
-  if (item.href) return item.href;
-  if (item.movieSlug) return `/movies/${item.movieSlug}`;
-  return "/#news";
+  return `/news/${item.slug}`;
 }
 
 export function videoKindLabel(kind: HomeVideo["kind"]): string {

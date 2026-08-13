@@ -14,10 +14,7 @@ export function NewsGrid({ items }: NewsGridProps) {
     <section id="news" className="section">
       <div className="section__head">
         <h2>News &amp; Trending</h2>
-        <p>
-          Box office updates, cast features, and what everyone is talking about
-          this week.
-        </p>
+        <p>This week’s biggest movie and TV stories, written for CriticAway.</p>
       </div>
       <div className="news-grid">
         {items.map((item) => (
@@ -36,8 +33,10 @@ export function NewsGrid({ items }: NewsGridProps) {
               <span className="news-card__media news-card__media--fallback" />
             )}
             <span className="news-card__body">
-              <span className="news-card__category">
-                {newsCategoryLabel(item.category)}
+              <span className="news-card__meta">
+                <span className="news-card__category">
+                  {newsCategoryLabel(item.category)}
+                </span>
               </span>
               <span className="news-card__title">{item.title}</span>
               <span className="news-card__excerpt">{item.excerpt}</span>

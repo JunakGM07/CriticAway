@@ -4,7 +4,7 @@ import { useEffect, useId } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { HomeVideo } from "@/data/homeContent";
-import { officialSourceLabel, videoKindLabel } from "@/data/homeContent";
+import { videoKindLabel } from "@/data/homeContent";
 
 type VideoCardProps = {
   video: HomeVideo;
@@ -41,9 +41,6 @@ export function VideoCard({ video, onPlay }: VideoCardProps) {
             <span className="video-card__movie">{video.movieTitle}</span>
           ) : null}
           <span className="video-card__title">{video.title}</span>
-          <span className="video-card__source">
-            {officialSourceLabel(video.source)}
-          </span>
         </span>
       </button>
       {video.movieSlug ? (

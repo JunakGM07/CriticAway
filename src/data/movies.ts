@@ -1,4 +1,5 @@
 import type { ClapScore } from "@/lib/claps";
+import { imdbTopTenMovies, recentReleaseMovies } from "@/data/moviesExtra";
 
 export type Review = {
   author: string;
@@ -41,6 +42,10 @@ export type Movie = {
   criticClaps: ClapScore;
   crowdClaps: ClapScore;
   featured?: boolean;
+  /** Show in homepage New Releases */
+  newRelease?: boolean;
+  /** IMDb Top 10 order for Critics Recommendation (1 = highest) */
+  criticsPickRank?: number;
   /** CSS gradient used as a poster stand-in / backdrop */
   poster: string;
   /** Optional real poster image under /public */
@@ -49,7 +54,7 @@ export type Movie = {
   reviews: Review[];
 };
 
-export const movies: Movie[] = [
+export const catalogMovies: Movie[] = [
   {
     slug: "spider-man-brand-new-day",
     title: "Spider-Man: Brand New Day",
@@ -82,6 +87,7 @@ export const movies: Movie[] = [
     criticClaps: 9,
     crowdClaps: 10,
     featured: true,
+    newRelease: true,
     poster: "linear-gradient(160deg, #0a1628 0%, #7f1d1d 45%, #1e3a8a 100%)",
     posterImage: "/posters/spider-man-brand-new-day.jpg",
     accent: "#ef4444",
@@ -137,6 +143,7 @@ export const movies: Movie[] = [
     criticClaps: 9,
     crowdClaps: 10,
     featured: true,
+    newRelease: true,
     poster: "linear-gradient(165deg, #020617 0%, #0f172a 40%, #1d4ed8 70%, #9a3412 100%)",
     posterImage: "/posters/the-odyssey-nolan.jpg",
     accent: "#60a5fa",
@@ -186,6 +193,7 @@ export const movies: Movie[] = [
     },
     criticClaps: 3,
     crowdClaps: 9,
+    newRelease: true,
     poster: "linear-gradient(155deg, #0c4a6e 0%, #155e75 40%, #f59e0b 100%)",
     posterImage: "/posters/moana-2026.jpg",
     accent: "#38bdf8",
@@ -310,6 +318,7 @@ export const movies: Movie[] = [
     criticClaps: 10,
     crowdClaps: 10,
     featured: true,
+    criticsPickRank: 3,
     poster: "linear-gradient(160deg, #020617 0%, #111827 45%, #1e3a8a 100%)",
     posterImage: "/posters/the-dark-knight.jpg",
     accent: "#60a5fa",
@@ -585,6 +594,12 @@ export const movies: Movie[] = [
   },
 ];
 
+export const movies: Movie[] = [
+  ...recentReleaseMovies,
+  ...imdbTopTenMovies,
+  ...catalogMovies,
+];
+
 export function getMovie(slug: string): Movie | undefined {
   return movies.find((m) => m.slug === slug);
 }
@@ -599,14 +614,29 @@ export function topClappers(): Movie[] {
   );
 }
 
-/** Newest titles first (for New Releases) */
-export function newReleases(): Movie[] {
-  return [...movies].sort((a, b) => b.year - a.year || b.criticClaps - a.criticClaps);
+function releaseTime(movie: Movie): number {
+  const parsed = Date.parse(movie.details.releaseDate);
+  return Number.isFinite(parsed) ? parsed : movie.year * 1e8;
 }
 
-/** Strong critic scores (Critics Recommendation) */
+/** Curated recent theater titles (New Releases) */
+export function newReleases(): Movie[] {
+  return movies
+    .filter((m) => m.newRelease)
+    .sort((a, b) => releaseTime(b) - releaseTime(a));
+}
+
+/** IMDb Top 10 picks, CriticAway-scored (Critics Recommendation) */
 export function criticsRecommendations(): Movie[] {
-  return [...movies]
-    .filter((m) => m.criticClaps >= 9)
-    .sort((a, b) => b.criticClaps - a.criticClaps || b.crowdClaps - a.crowdClaps);
+  return movies
+    .filter((m) => typeof m.criticsPickRank === "number")
+    .sort((a, b) => (a.criticsPickRank ?? 99) - (b.criticsPickRank ?? 99));
+}
+
+/** Short hot list for homepage — skips titles already shown above. */
+export function trendingNow(excludeSlugs: string[] = [], limit = 8): Movie[] {
+  const skip = new Set(excludeSlugs);
+  return topClappers()
+    .filter((m) => !skip.has(m.slug))
+    .slice(0, limit);
 }
